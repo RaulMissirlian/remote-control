@@ -72,4 +72,31 @@ class HidReportDescriptorTest {
         assertEquals(8, kbBytes.size)
         assertEquals(0x28.toByte(), kbBytes[2])
     }
+
+    @Test
+    fun encodeMouseReport_clampsDeltasAndEncodesButtonsAndWheel() {
+        val report = HidReportDescriptor.encodeMouseReport(
+            buttonsMask = HidReportDescriptor.MOUSE_LEFT or HidReportDescriptor.MOUSE_RIGHT,
+            dx = 200,
+            dy = -200,
+            wheel = -3
+        )
+        assertEquals(4, report.size)
+        assertEquals(0x03.toByte(), report[0])
+        assertEquals(127.toByte(), report[1])
+        assertEquals((-127).toByte(), report[2])
+        assertEquals((-3).toByte(), report[3])
+    }
+
+    @Test
+    fun encodeKeyboardStateReport_encodesModifiersAndSimultaneousKeys() {
+        val report = HidReportDescriptor.encodeKeyboardStateReport(
+            modifierMask = HidReportDescriptor.MOD_LEFT_CTRL or HidReportDescriptor.MOD_LEFT_SHIFT,
+            keyCodes = listOf(0x04, 0x1A)
+        )
+        assertEquals(8, report.size)
+        assertEquals(0x03.toByte(), report[0])
+        assertEquals(0x04.toByte(), report[2])
+        assertEquals(0x1A.toByte(), report[3])
+    }
 }

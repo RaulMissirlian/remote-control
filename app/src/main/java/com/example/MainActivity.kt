@@ -14,6 +14,7 @@ import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.model.AppScreen
 import com.example.model.ControlMode
+import com.example.model.ControllerProfile
 import com.example.ui.screens.ConnectionScreen
 import com.example.ui.screens.ControllerScreen
 import com.example.ui.theme.TvGamePadTheme
@@ -90,7 +91,13 @@ class MainActivity : ComponentActivity() {
                                 onRightStickMove = viewModel::updateRightStick,
                                 onButtonStateChange = viewModel::setButtonPressed,
                                 onDpadChange = viewModel::setDpadDirection,
-                                onTvRemoteAction = viewModel::sendTvRemoteAction
+                                onTvRemoteAction = viewModel::sendTvRemoteAction,
+                                onMouseMove = viewModel::sendMouseMove,
+                                onMouseScroll = viewModel::sendMouseScroll,
+                                onMouseButtonChange = viewModel::setMouseButtonPressed,
+                                onMouseLeftClick = viewModel::sendMouseLeftClick,
+                                onKeyPressChange = viewModel::setKeyPressed,
+                                onKeyTap = viewModel::sendKeyTap
                             )
                         }
                     }

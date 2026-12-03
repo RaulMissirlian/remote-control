@@ -65,6 +65,7 @@ import com.example.ui.components.EditableControlSlot
 import com.example.ui.components.EditorToolbar
 import com.example.ui.components.FaceButtonsCluster
 import com.example.ui.components.GamepadDpad
+import com.example.ui.components.KeyboardMousePad
 import com.example.ui.components.LeftShoulderPair
 import com.example.ui.components.QuickTvMiniBar
 import com.example.ui.components.RightShoulderPair
@@ -94,6 +95,12 @@ fun ControllerScreen(
     onButtonStateChange: (GamepadButton, Boolean) -> Unit,
     onDpadChange: (DpadDirection) -> Unit,
     onTvRemoteAction: (TvRemoteAction) -> Unit,
+    onMouseMove: (Int, Int) -> Unit,
+    onMouseScroll: (Int) -> Unit,
+    onMouseButtonChange: (Int, Boolean) -> Unit,
+    onMouseLeftClick: () -> Unit,
+    onKeyPressChange: (Int, Int, Boolean) -> Unit,
+    onKeyTap: (Int, Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val palette = LocalControllerPalette.current
@@ -140,11 +147,22 @@ fun ControllerScreen(
                 onToggleHaptics = { onToggleHaptics(!uiState.hapticsEnabled) }
             )
 
-            // Main Body: Gamepad (editable!) or TV Remote
+            // Main Body: TV Remote, Keyboard+Mousepad, or Editable PlayStation/Xbox Gamepad
             if (uiState.controlMode == ControlMode.TV_REMOTE) {
                 TvRemotePad(
                     hapticsEnabled = uiState.hapticsEnabled,
                     onAction = onTvRemoteAction,
+                    modifier = Modifier.weight(1f)
+                )
+            } else if (uiState.profile == ControllerProfile.KEYBOARD_MOUSE) {
+                KeyboardMousePad(
+                    hapticsEnabled = uiState.hapticsEnabled,
+                    onMouseMove = onMouseMove,
+                    onMouseScroll = onMouseScroll,
+                    onMouseButtonChange = onMouseButtonChange,
+                    onMouseLeftClick = onMouseLeftClick,
+                    onKeyPressChange = onKeyPressChange,
+                    onKeyTap = onKeyTap,
                     modifier = Modifier.weight(1f)
                 )
             } else {
@@ -306,8 +324,11 @@ private fun ControllerTopBar(
             onToggleProfile = onSelectProfile
         )
 
-        // Edit Controls Toggle (visible in Gamepad mode)
-        AnimatedVisibility(visible = uiState.controlMode == ControlMode.GAMEPAD) {
+        // Edit Controls Toggle (visible in PlayStation/Xbox Gamepad mode)
+        AnimatedVisibility(
+            visible = uiState.controlMode == ControlMode.GAMEPAD &&
+                uiState.profile != ControllerProfile.KEYBOARD_MOUSE
+        ) {
             Surface(
                 shape = CircleShape,
                 color = if (uiState.isEditMode) palette.profileAccent else palette.shellPadSurface,

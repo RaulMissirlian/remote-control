@@ -8,13 +8,24 @@ import kotlin.math.roundToInt
  * Composite Bluetooth HID Report Descriptor supporting:
  * - Report ID 1: Standard Console Gamepad (16 buttons, 8-way Hat D-Pad, Left X/Y, Right Z/Rz, L2/R2 Triggers)
  * - Report ID 2: Smart TV Consumer Control (Power, Volume, Mute, Home, Back, Media, Channel)
- * - Report ID 3: Android TV / Smart TV Navigation Keyboard (Arrow keys, Enter, Escape)
+ * - Report ID 3: Full Keyboard (Modifiers + 6 simultaneous keys, Arrows, Enter, Escape, QWERTY, F1-F12)
+ * - Report ID 4: Relative Mouse + Scroll Wheel (Left/Right/Middle click, X, Y, Wheel)
  */
 object HidReportDescriptor {
 
     const val REPORT_ID_GAMEPAD: Int = 0x01
     const val REPORT_ID_CONSUMER: Int = 0x02
     const val REPORT_ID_KEYBOARD: Int = 0x03
+    const val REPORT_ID_MOUSE: Int = 0x04
+
+    const val MOD_LEFT_CTRL: Int = 0x01
+    const val MOD_LEFT_SHIFT: Int = 0x02
+    const val MOD_LEFT_ALT: Int = 0x04
+    const val MOD_LEFT_META: Int = 0x08
+
+    const val MOUSE_LEFT: Int = 0x01
+    const val MOUSE_RIGHT: Int = 0x02
+    const val MOUSE_MIDDLE: Int = 0x04
 
     val DESCRIPTOR: ByteArray = intArrayOf(
         // ==========================================
@@ -90,7 +101,7 @@ object HidReportDescriptor {
         0xC0,             // End Collection
 
         // ==========================================
-        // Report ID 3: Keyboard (TV Navigation Arrows / Enter / Back)
+        // Report ID 3: Keyboard (Full 104-key + Modifiers)
         // ==========================================
         0x05, 0x01,       // Usage Page (Generic Desktop)
         0x09, 0x06,       // Usage (Keyboard)
@@ -115,6 +126,38 @@ object HidReportDescriptor {
         0x19, 0x00,       //   Usage Minimum (0)
         0x29, 0x65,       //   Usage Maximum (101)
         0x81, 0x00,       //   Input (Data, Array)
+        0xC0,             // End Collection
+
+        // ==========================================
+        // Report ID 4: Relative Mouse + Scroll Wheel
+        // ==========================================
+        0x05, 0x01,       // Usage Page (Generic Desktop)
+        0x09, 0x02,       // Usage (Mouse)
+        0xA1, 0x01,       // Collection (Application)
+        0x85, REPORT_ID_MOUSE, // Report ID (4)
+        0x09, 0x01,       //   Usage (Pointer)
+        0xA1, 0x00,       //   Collection (Physical)
+        0x05, 0x09,       //     Usage Page (Button)
+        0x19, 0x01,       //     Usage Minimum (Button 1)
+        0x29, 0x03,       //     Usage Maximum (Button 3)
+        0x15, 0x00,       //     Logical Minimum (0)
+        0x25, 0x01,       //     Logical Maximum (1)
+        0x95, 0x03,       //     Report Count (3)
+        0x75, 0x01,       //     Report Size (1)
+        0x81, 0x02,       //     Input (Data, Var, Abs)
+        0x95, 0x01,       //     Report Count (1)
+        0x75, 0x05,       //     Report Size (5)
+        0x81, 0x03,       //     Input (Const, Var, Abs) - Padding
+        0x05, 0x01,       //     Usage Page (Generic Desktop)
+        0x09, 0x30,       //     Usage (X)
+        0x09, 0x31,       //     Usage (Y)
+        0x09, 0x38,       //     Usage (Wheel)
+        0x15, 0x81,       //     Logical Minimum (-127)
+        0x25, 0x7F,       //     Logical Maximum (127)
+        0x75, 0x08,       //     Report Size (8)
+        0x95, 0x03,       //     Report Count (3)
+        0x81, 0x06,       //     Input (Data, Var, Rel)
+        0xC0,             //   End Collection
         0xC0              // End Collection
     ).map { it.toByte() }.toByteArray()
 
@@ -146,16 +189,39 @@ object HidReportDescriptor {
         return byteArrayOf(low, high)
     }
 
-    fun encodeKeyboardReport(hidKeyCode: Int): ByteArray {
+    fun encodeKeyboardReport(hidKeyCode: Int, modifierMask: Int = 0): ByteArray {
         return byteArrayOf(
-            0x00, // modifier
-            0x00, // reserved
-            hidKeyCode.toByte(),
+            (modifierMask and 0xFF).toByte(),
+            0x00,
+            (hidKeyCode and 0xFF).toByte(),
             0x00,
             0x00,
             0x00,
             0x00,
             0x00
+        )
+    }
+
+    fun encodeKeyboardStateReport(modifierMask: Int, keyCodes: Collection<Int>): ByteArray {
+        val out = ByteArray(8)
+        out[0] = (modifierMask and 0xFF).toByte()
+        out[1] = 0x00
+        var idx = 2
+        for (code in keyCodes) {
+            if (idx >= 8) break
+            if (code > 0) {
+                out[idx++] = (code and 0xFF).toByte()
+            }
+        }
+        return out
+    }
+
+    fun encodeMouseReport(buttonsMask: Int, dx: Int, dy: Int, wheel: Int = 0): ByteArray {
+        return byteArrayOf(
+            (buttonsMask and 0x07).toByte(),
+            dx.coerceIn(-127, 127).toByte(),
+            dy.coerceIn(-127, 127).toByte(),
+            wheel.coerceIn(-127, 127).toByte()
         )
     }
 

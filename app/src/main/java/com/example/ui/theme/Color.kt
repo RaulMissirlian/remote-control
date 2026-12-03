@@ -32,6 +32,11 @@ val XboxButtonB = Color(0xFFEF4444)
 val XboxButtonX = Color(0xFF3B82F6)
 val XboxButtonY = Color(0xFFFACC15)
 
+// Keyboard + Mousepad Cyber Cyan Palette
+val KeyboardCyan = Color(0xFF0891B2)
+val KeyboardBright = Color(0xFF22D3EE)
+val KeyboardContainer = Color(0xFF083344)
+
 // Status Colors
 val StatusConnected = Color(0xFF22C55E)
 val StatusConnecting = Color(0xFF38BDF8)

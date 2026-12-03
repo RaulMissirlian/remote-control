@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -22,6 +21,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Keyboard
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -46,6 +46,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.model.ControllerProfile
+import com.example.ui.theme.KeyboardBright
 import com.example.ui.theme.LocalControllerPalette
 
 @Composable
@@ -54,29 +55,46 @@ fun ProfileSelectorRow(
     onSelectProfile: (ControllerProfile) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Row(
+    Column(
         modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            ProfileCard(
+                profile = ControllerProfile.PLAYSTATION,
+                title = stringResource(R.string.profile_playstation),
+                subtitle = stringResource(R.string.profile_playstation_sub),
+                selected = selectedProfile == ControllerProfile.PLAYSTATION,
+                onClick = { onSelectProfile(ControllerProfile.PLAYSTATION) },
+                modifier = Modifier
+                    .weight(1f)
+                    .testTag("profile_playstation_card")
+            )
+            ProfileCard(
+                profile = ControllerProfile.XBOX,
+                title = stringResource(R.string.profile_xbox),
+                subtitle = stringResource(R.string.profile_xbox_sub),
+                selected = selectedProfile == ControllerProfile.XBOX,
+                onClick = { onSelectProfile(ControllerProfile.XBOX) },
+                modifier = Modifier
+                    .weight(1f)
+                    .testTag("profile_xbox_card")
+            )
+        }
+
         ProfileCard(
-            profile = ControllerProfile.PLAYSTATION,
-            title = stringResource(R.string.profile_playstation),
-            subtitle = stringResource(R.string.profile_playstation_sub),
-            selected = selectedProfile == ControllerProfile.PLAYSTATION,
-            onClick = { onSelectProfile(ControllerProfile.PLAYSTATION) },
+            profile = ControllerProfile.KEYBOARD_MOUSE,
+            title = stringResource(R.string.profile_keyboard),
+            subtitle = stringResource(R.string.profile_keyboard_sub),
+            selected = selectedProfile == ControllerProfile.KEYBOARD_MOUSE,
+            onClick = { onSelectProfile(ControllerProfile.KEYBOARD_MOUSE) },
+            isWide = true,
             modifier = Modifier
-                .weight(1f)
-                .testTag("profile_playstation_card")
-        )
-        ProfileCard(
-            profile = ControllerProfile.XBOX,
-            title = stringResource(R.string.profile_xbox),
-            subtitle = stringResource(R.string.profile_xbox_sub),
-            selected = selectedProfile == ControllerProfile.XBOX,
-            onClick = { onSelectProfile(ControllerProfile.XBOX) },
-            modifier = Modifier
-                .weight(1f)
-                .testTag("profile_xbox_card")
+                .fillMaxWidth()
+                .testTag("profile_keyboard_card")
         )
     }
 }
@@ -88,10 +106,15 @@ private fun ProfileCard(
     subtitle: String,
     selected: Boolean,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    isWide: Boolean = false
 ) {
     val palette = LocalControllerPalette.current
-    val accent = if (profile == ControllerProfile.PLAYSTATION) palette.psCross else palette.xboxA
+    val accent = when (profile) {
+        ControllerProfile.PLAYSTATION -> palette.psCross
+        ControllerProfile.XBOX -> palette.xboxA
+        ControllerProfile.KEYBOARD_MOUSE -> KeyboardBright
+    }
     val borderColor by animateColorAsState(
         targetValue = if (selected) accent else palette.shellStroke,
         label = "profileBorder"
@@ -123,20 +146,28 @@ private fun ProfileCard(
                         Brush.verticalGradient(listOf(Color.Transparent, Color.Transparent))
                     }
                 )
-                .padding(16.dp)
+                .padding(if (isWide) 14.dp else 16.dp)
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            if (isWide) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    if (profile == ControllerProfile.PLAYSTATION) {
-                        PlayStationEmblem(modifier = Modifier.size(36.dp))
-                    } else {
-                        XboxEmblem(modifier = Modifier.size(36.dp))
+                    KeyboardMouseEmblem(modifier = Modifier.size(38.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = title,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = subtitle,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
-
                     if (selected) {
                         Icon(
                             imageVector = Icons.Rounded.CheckCircle,
@@ -146,23 +177,63 @@ private fun ProfileCard(
                         )
                     }
                 }
+            } else {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        if (profile == ControllerProfile.PLAYSTATION) {
+                            PlayStationEmblem(modifier = Modifier.size(36.dp))
+                        } else {
+                            XboxEmblem(modifier = Modifier.size(36.dp))
+                        }
 
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(
-                        text = title,
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Text(
-                        text = subtitle,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        minLines = 2
-                    )
+                        if (selected) {
+                            Icon(
+                                imageVector = Icons.Rounded.CheckCircle,
+                                contentDescription = "Perfil activo",
+                                tint = accent,
+                                modifier = Modifier.size(22.dp)
+                            )
+                        }
+                    }
+
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(
+                            text = title,
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = subtitle,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            minLines = 2
+                        )
+                    }
                 }
             }
         }
+    }
+}
+
+@Composable
+fun KeyboardMouseEmblem(modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .clip(CircleShape)
+            .background(KeyboardBright.copy(alpha = 0.16f)),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            imageVector = Icons.Rounded.Keyboard,
+            contentDescription = null,
+            tint = KeyboardBright,
+            modifier = Modifier.size(22.dp)
+        )
     }
 }
 
@@ -181,7 +252,6 @@ fun PlayStationEmblem(modifier: Modifier = Modifier) {
             val h = size.height
             val q = w * 0.28f
 
-            // Top: Triangle
             val tri = Path().apply {
                 moveTo(w * 0.5f, h * 0.08f)
                 lineTo(w * 0.64f, h * 0.34f)
@@ -190,7 +260,6 @@ fun PlayStationEmblem(modifier: Modifier = Modifier) {
             }
             drawPath(tri, color = palette.psTriangle, style = stroke)
 
-            // Right: Circle
             drawCircle(
                 color = palette.psCircle,
                 radius = q * 0.48f,
@@ -198,14 +267,12 @@ fun PlayStationEmblem(modifier: Modifier = Modifier) {
                 style = stroke
             )
 
-            // Bottom: Cross
             val cx = w * 0.5f
             val cy = h * 0.78f
             val r = q * 0.44f
             drawLine(palette.psCross, Offset(cx - r, cy - r), Offset(cx + r, cy + r), strokeWidth = stroke.width, cap = StrokeCap.Round)
             drawLine(palette.psCross, Offset(cx + r, cy - r), Offset(cx - r, cy + r), strokeWidth = stroke.width, cap = StrokeCap.Round)
 
-            // Left: Square
             val sx = w * 0.22f
             val sy = h * 0.50f
             val sr = q * 0.44f
@@ -285,6 +352,14 @@ fun CompactProfilePill(
                 onClick = { onToggleProfile(ControllerProfile.XBOX) },
                 modifier = Modifier.testTag("switch_profile_xbox")
             )
+            Spacer(modifier = Modifier.width(2.dp))
+            ProfileChipItem(
+                label = "KB",
+                selected = profile == ControllerProfile.KEYBOARD_MOUSE,
+                activeColor = KeyboardBright,
+                onClick = { onToggleProfile(ControllerProfile.KEYBOARD_MOUSE) },
+                modifier = Modifier.testTag("switch_profile_keyboard")
+            )
         }
     }
 }
@@ -310,12 +385,12 @@ private fun ProfileChipItem(
             .clip(RoundedCornerShape(50))
             .background(bg)
             .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 6.dp),
+            .padding(horizontal = 9.dp, vertical = 6.dp),
         contentAlignment = Alignment.Center
     ) {
         Text(
             text = label,
-            style = MaterialTheme.typography.labelMedium,
+            style = MaterialTheme.typography.labelSmall,
             fontWeight = FontWeight.Bold,
             color = textCol
         )

@@ -38,6 +38,7 @@ class PreferencesRepository(private val context: Context) {
     val selectedProfile: Flow<ControllerProfile> = context.dataStore.data.map { prefs ->
         when (prefs[Keys.PROFILE]) {
             ControllerProfile.XBOX.name -> ControllerProfile.XBOX
+            ControllerProfile.KEYBOARD_MOUSE.name -> ControllerProfile.KEYBOARD_MOUSE
             else -> ControllerProfile.PLAYSTATION
         }
     }

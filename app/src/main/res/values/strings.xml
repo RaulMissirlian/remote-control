@@ -47,4 +47,9 @@
     <string name="stick_deadzone_label">Zona muerta</string>
     <string name="stick_sensitivity_label">Sensibilidad</string>
     <string name="stick_invert_y_label">Invertir eje Y (Stick Der.)</string>
+    <string name="profile_keyboard">Teclado y Mouse</string>
+    <string name="profile_keyboard_sub">Mousepad táctil · Scroll · Teclado QWERTY</string>
+    <string name="mousepad_hint">Desliza para mover el cursor · Toca para clic · Borde derecho para scroll</string>
+    <string name="mouse_left_click">Clic Izq.</string>
+    <string name="mouse_right_click">Clic Der.</string>
 </resources>

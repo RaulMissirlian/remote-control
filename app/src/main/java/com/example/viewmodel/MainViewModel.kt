@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.bluetooth.BluetoothHidManager
+import com.example.bluetooth.HidReportDescriptor
 import com.example.data.PreferencesRepository
 import com.example.model.AppScreen
 import com.example.model.ControlElementId
@@ -69,6 +70,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val _showRemapDialog = MutableStateFlow(false)
 
     private var wasConnected = false
+    private var mouseButtonsMask = 0
+    private val pressedKeys = linkedSetOf<Int>()
 
     val uiState: StateFlow<MainUiState> = combine(
         combine(
@@ -182,6 +185,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun selectProfile(profile: ControllerProfile) {
+        if (profile == ControllerProfile.KEYBOARD_MOUSE) {
+            _isEditMode.value = false
+            _showRemapDialog.value = false
+            _controlMode.value = ControlMode.GAMEPAD
+            resetGamepadInputs()
+        }
         viewModelScope.launch {
             prefs.setProfile(profile)
         }
@@ -272,11 +281,52 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         hidManager.sendTvRemoteAction(action)
     }
 
+    fun sendMouseMove(dx: Int, dy: Int) {
+        hidManager.sendMouseReport(mouseButtonsMask, dx, dy, 0)
+    }
+
+    fun sendMouseScroll(wheel: Int) {
+        hidManager.sendMouseReport(mouseButtonsMask, 0, 0, wheel)
+    }
+
+    fun setMouseButtonPressed(buttonMask: Int, pressed: Boolean) {
+        mouseButtonsMask = if (pressed) {
+            mouseButtonsMask or buttonMask
+        } else {
+            mouseButtonsMask and buttonMask.inv()
+        }
+        hidManager.sendMouseReport(mouseButtonsMask, 0, 0, 0)
+    }
+
+    fun sendMouseLeftClick() {
+        hidManager.sendMouseClick(HidReportDescriptor.MOUSE_LEFT)
+    }
+
+    fun setKeyPressed(hidCode: Int, modifierMask: Int, pressed: Boolean) {
+        if (pressed) {
+            pressedKeys.add(hidCode)
+        } else {
+            pressedKeys.remove(hidCode)
+        }
+        hidManager.sendKeyboardState(
+            modifierMask = if (pressedKeys.isEmpty() && !pressed) 0 else modifierMask,
+            keyCodes = pressedKeys
+        )
+    }
+
+    fun sendKeyTap(hidCode: Int, modifierMask: Int) {
+        hidManager.sendKeyboardTap(hidCode, modifierMask)
+    }
+
     fun resetGamepadInputs() {
         val empty = GamepadState()
         _physicalPressed.value = emptySet()
         _gamepadState.value = empty
+        mouseButtonsMask = 0
+        pressedKeys.clear()
         hidManager.sendGamepadReport(empty)
+        hidManager.sendMouseReport(0, 0, 0, 0)
+        hidManager.sendKeyboardState(0, emptyList())
     }
 
     // ==============================================

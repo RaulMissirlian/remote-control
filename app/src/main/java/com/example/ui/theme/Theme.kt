@@ -74,9 +74,21 @@ fun TvGamePadTheme(
     profile: ControllerProfile = ControllerProfile.PLAYSTATION,
     content: @Composable () -> Unit
 ) {
-    val targetAccent = if (profile == ControllerProfile.PLAYSTATION) PlayStationBlue else XboxGreen
-    val targetGlow = if (profile == ControllerProfile.PLAYSTATION) PlayStationBright else XboxBright
-    val targetContainer = if (profile == ControllerProfile.PLAYSTATION) PlayStationContainer else XboxContainer
+    val targetAccent = when (profile) {
+        ControllerProfile.PLAYSTATION -> PlayStationBlue
+        ControllerProfile.XBOX -> XboxGreen
+        ControllerProfile.KEYBOARD_MOUSE -> KeyboardCyan
+    }
+    val targetGlow = when (profile) {
+        ControllerProfile.PLAYSTATION -> PlayStationBright
+        ControllerProfile.XBOX -> XboxBright
+        ControllerProfile.KEYBOARD_MOUSE -> KeyboardBright
+    }
+    val targetContainer = when (profile) {
+        ControllerProfile.PLAYSTATION -> PlayStationContainer
+        ControllerProfile.XBOX -> XboxContainer
+        ControllerProfile.KEYBOARD_MOUSE -> KeyboardContainer
+    }
 
     val animatedAccent by animateColorAsState(
         targetValue = targetAccent,

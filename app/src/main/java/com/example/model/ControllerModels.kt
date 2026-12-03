@@ -2,7 +2,8 @@ package com.example.model
 
 enum class ControllerProfile {
     PLAYSTATION,
-    XBOX
+    XBOX,
+    KEYBOARD_MOUSE
 }
 
 enum class ControlMode {

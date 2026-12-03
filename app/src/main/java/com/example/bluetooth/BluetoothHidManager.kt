@@ -433,6 +433,86 @@ class BluetoothHidManager(private val context: Context) {
         }
     }
 
+    @SuppressLint("MissingPermission")
+    fun sendMouseReport(buttonsMask: Int, dx: Int, dy: Int, wheel: Int = 0) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return
+        val host = connectedBtDevice ?: return
+        val hid = hidDevice ?: return
+        if (!hasConnectPermission()) return
+        try {
+            hid.sendReport(
+                host,
+                HidReportDescriptor.REPORT_ID_MOUSE,
+                HidReportDescriptor.encodeMouseReport(buttonsMask, dx, dy, wheel)
+            )
+        } catch (_: SecurityException) {
+        }
+    }
+
+    @SuppressLint("MissingPermission")
+    fun sendMouseClick(buttonMask: Int) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return
+        val host = connectedBtDevice ?: return
+        val hid = hidDevice ?: return
+        if (!hasConnectPermission()) return
+        scope.launch {
+            try {
+                hid.sendReport(
+                    host,
+                    HidReportDescriptor.REPORT_ID_MOUSE,
+                    HidReportDescriptor.encodeMouseReport(buttonMask, 0, 0, 0)
+                )
+                delay(40)
+                hid.sendReport(
+                    host,
+                    HidReportDescriptor.REPORT_ID_MOUSE,
+                    HidReportDescriptor.encodeMouseReport(0, 0, 0, 0)
+                )
+            } catch (_: SecurityException) {
+            }
+        }
+    }
+
+    @SuppressLint("MissingPermission")
+    fun sendKeyboardState(modifierMask: Int, keyCodes: Collection<Int>) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return
+        val host = connectedBtDevice ?: return
+        val hid = hidDevice ?: return
+        if (!hasConnectPermission()) return
+        try {
+            hid.sendReport(
+                host,
+                HidReportDescriptor.REPORT_ID_KEYBOARD,
+                HidReportDescriptor.encodeKeyboardStateReport(modifierMask, keyCodes)
+            )
+        } catch (_: SecurityException) {
+        }
+    }
+
+    @SuppressLint("MissingPermission")
+    fun sendKeyboardTap(hidKeyCode: Int, modifierMask: Int = 0) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return
+        val host = connectedBtDevice ?: return
+        val hid = hidDevice ?: return
+        if (!hasConnectPermission()) return
+        scope.launch {
+            try {
+                hid.sendReport(
+                    host,
+                    HidReportDescriptor.REPORT_ID_KEYBOARD,
+                    HidReportDescriptor.encodeKeyboardReport(hidKeyCode, modifierMask)
+                )
+                delay(40)
+                hid.sendReport(
+                    host,
+                    HidReportDescriptor.REPORT_ID_KEYBOARD,
+                    HidReportDescriptor.encodeKeyboardReport(0, 0)
+                )
+            } catch (_: SecurityException) {
+            }
+        }
+    }
+
     fun release() {
         stopScan()
         if (receiverRegistered) {
