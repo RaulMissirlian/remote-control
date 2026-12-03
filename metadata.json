@@ -1,0 +1,6 @@
+{
+  "name": "TV GamePad",
+  "description": "Control remoto Bluetooth y mando estilo PlayStation o Xbox para Android TV y Smart TV",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
